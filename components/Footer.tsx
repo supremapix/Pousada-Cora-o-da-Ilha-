@@ -135,7 +135,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               rel="noopener noreferrer"
               className="text-lime hover:text-white transition-colors text-[10px] font-black uppercase tracking-widest"
             >
-              <img src="https://img.supremamidia.com/suprema-img.png" alt="" width="80" height="32" loading="lazy" className="inline-block w-20 h-8 object-contain mr-2" />
+              <img src="/suprema-midia-logo.png" alt="" width="80" height="32" loading="lazy" className="inline-block w-20 h-8 object-contain mr-2" />
               Suprema Sites Express
             </a>
           </div>
