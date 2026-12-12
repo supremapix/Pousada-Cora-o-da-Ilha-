@@ -120,7 +120,8 @@ async function main() {
     count += 1;
     console.log(`[prerender] ${route.path} -> ${rel}`);
   }
-  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(route => `<url><loc>${escText(route.canonical)}</loc></url>`).join('')}</urlset>`);
+  const extra=[];try{for(const d of fs.readdirSync(path.join(root,'public','blog'))){if(fs.existsSync(path.join(root,'public','blog',d,'index.html'))){const c='https://www.coracaodailha.com.br/blog/'+d;if(!routes.some(r=>r.canonical===c))extra.push(c);}}}catch(e){}
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(route => `<url><loc>${escText(route.canonical)}</loc></url>`).join('')}${extra.map(c=>`<url><loc>${escText(c)}</loc></url>`).join('')}</urlset>`);
   console.log(`[prerender] ${count} rotas pré-renderizadas.`);
 }
 
