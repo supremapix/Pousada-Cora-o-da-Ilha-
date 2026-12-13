@@ -1,5 +1,5 @@
 module.exports = {
-        content: ['./index.html', './*.tsx', './components/**/*.tsx', './data/**/*.ts'],
+        content: ['./index.html', './*.tsx', './components/**/*.tsx', './data/**/*.ts', './public/blog/**/*.html', './scripts/blog-template.html'],
         theme: {
           extend: {
             colors: {

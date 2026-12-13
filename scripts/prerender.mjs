@@ -120,6 +120,30 @@ async function main() {
     count += 1;
     console.log(`[prerender] ${route.path} -> ${rel}`);
   }
+
+  // Páginas estáticas do blog (public/blog) usam o MESMO CSS compilado do app
+  // (padrão da index, sem CSS simplificado próprio): troca o placeholder
+  // __APP_CSS_HREF__ pelo asset vigente do shell em cada página do blog no dist.
+  const cssMatch = shell.match(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+\.css)"/) ||
+    shell.match(/<link[^>]+href="([^"]+\.css)"[^>]+rel="stylesheet"/);
+  const appCss = cssMatch ? cssMatch[1] : null;
+  if (appCss) {
+    const blogDir = path.join(distDir, 'blog');
+    if (fs.existsSync(blogDir)) {
+      for (const d of fs.readdirSync(blogDir)) {
+        const f = path.join(blogDir, d, 'index.html');
+        if (fs.existsSync(f)) {
+          const html = fs.readFileSync(f, 'utf8');
+          if (html.includes('__APP_CSS_HREF__')) {
+            fs.writeFileSync(f, html.split('__APP_CSS_HREF__').join(appCss), 'utf8');
+            console.log(`[prerender] blog/${d} -> CSS do app ${appCss}`);
+          }
+        }
+      }
+    }
+  } else {
+    console.warn('[prerender] CSS do app não encontrado no shell; páginas do blog sem CSS compilado.');
+  }
   const extra=[];try{for(const d of fs.readdirSync(path.join(root,'public','blog'))){if(fs.existsSync(path.join(root,'public','blog',d,'index.html'))){const c='https://www.coracaodailha.com.br/blog/'+d;if(!routes.some(r=>r.canonical===c))extra.push(c);}}}catch(e){}
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(route => `<url><loc>${escText(route.canonical)}</loc></url>`).join('')}${extra.map(c=>`<url><loc>${escText(c)}</loc></url>`).join('')}</urlset>`);
   console.log(`[prerender] ${count} rotas pré-renderizadas.`);
